@@ -497,6 +497,63 @@ button { cursor: pointer; }
   place-items: center;
 }
 .cam-ctl button:hover { border-color: var(--mint); color: var(--mint); }
+#chatBtn { position: relative; font-size: 14px; }
+#chatN {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: #ff6b5a;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 16px;
+  height: 16px;
+  line-height: 16px;
+  padding: 0 4px;
+  text-align: center;
+}
+#chatBox {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 16;
+  width: min(320px, calc(100% - 20px));
+  background: rgba(14, 32, 46, 0.96);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  max-height: min(380px, calc(100% - 20px));
+}
+#chatBox.hidden { display: none !important; }
+.chHead { display: flex; justify-content: space-between; align-items: center; padding: 7px 11px; border-bottom: 1px solid var(--line); }
+.chHead button { background: none; border: 0; color: #cfe0e8; font-size: 15px; padding: 0 4px; }
+#chatList { flex: 1; overflow-y: auto; padding: 8px 11px; display: flex; flex-direction: column; gap: 6px; min-height: 84px; }
+.cmsg { max-width: 85%; padding: 5px 9px; border-radius: 10px; font-size: 12px; line-height: 1.55; background: #16324a; word-break: break-word; }
+.cmsg.me { align-self: flex-start; background: #1d3d36; }
+.cmsg.them { align-self: flex-end; }
+.cmsg b { display: block; font-size: 10.5px; margin-bottom: 1px; }
+.chQuick { display: flex; gap: 4px; flex-wrap: wrap; padding: 0 9px 6px; }
+.chQuick button { background: #13293a; border: 1px solid var(--line); color: #e8f1f5; border-radius: 999px; font-size: 11px; padding: 2px 7px; }
+.chQuick button:hover { border-color: var(--mint); }
+.chForm { display: flex; gap: 6px; padding: 7px 9px; border-top: 1px solid var(--line); }
+.chForm input { flex: 1; min-width: 0; background: #0a1823; border: 1px solid var(--line); border-radius: 8px; color: #fff; padding: 4px 8px; font: inherit; font-size: 12.5px; }
+
+/* Risk-style Online Room & Lobby */
+.online-room-bar { display: flex; gap: 6px; align-items: center; }
+.online-room-bar .btn { flex: 1; }
+#roomCode { flex: 1.1; direction: ltr; text-transform: uppercase; letter-spacing: 4px; text-align: center; font-weight: 800; font-size: 14px; background: #0d202e; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+#netStatus { font-size: 12px; color: #c0d0da; min-height: 20px; line-height: 1.75; }
+#netStatus .code { font-size: 24px; font-weight: 900; letter-spacing: 6px; color: var(--mint); direction: ltr; display: inline-block; user-select: all; padding: 1px 10px; border: 1px dashed var(--line); border-radius: 9px; background: rgba(7, 20, 31, 0.7); }
+.lobList { display: flex; flex-direction: column; gap: 5px; margin-top: 7px; }
+.lobRow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: #091a26; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; font-size: 12px; }
+.lobDot { font-size: 14px; line-height: 1; }
+.lobTag { color: var(--gold); font-weight: 700; }
+.lobBtn { margin-inline-start: auto; border: 1px solid #375062; background: #122536; color: #cfe0e8; border-radius: 7px; padding: 2px 7px; font-size: 11px; cursor: pointer; }
+.lobBtn:hover { border-color: var(--mint); color: #fff; }
+.swatch-btn.taken { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
 
 .render-badge {
   position: absolute;
@@ -1295,6 +1352,23 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
             <div class="hover-tip hidden" id="hoverTip"></div>
             <div class="toast" id="toast" role="status" aria-live="polite"></div>
             <div class="render-badge" id="renderBadge">WebGL2 PBR 3D</div>
+
+            <!-- Online Live Chat Box (exact Risk style) -->
+            <div id="chatBox" class="hidden" role="region" aria-label="گفتگوی آنلاین">
+              <div class="chHead"><b class="gold">💬 گفتگو</b><button type="button" id="btnCloseChat" aria-label="بستن">✕</button></div>
+              <div id="chatList" aria-live="polite"></div>
+              <div class="chQuick" id="chatQuickBar">
+                <button type="button">👋 سلام</button>
+                <button type="button">👍</button>
+                <button type="button">😂</button>
+                <button type="button">😮</button>
+                <button type="button">🤝 بازی خوبی بود</button>
+              </div>
+              <form class="chForm" id="chatForm">
+                <input id="chatIn" maxlength="200" autocomplete="off" placeholder="پیام…" dir="auto">
+                <button type="submit" class="btn btn-sm btn-primary">ارسال</button>
+              </form>
+            </div>
           </div>
 
           <!-- Single-Line Compact Camera Bar Outside Play Area (Zero Hex Obstruction!) -->
@@ -1308,6 +1382,7 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
             <button type="button" id="btnCamOut" title="کوچک‌نمایی">−</button>
             <button type="button" id="btnCamIn" title="بزرگنمایی">+</button>
             <button type="button" id="btnCamReset" title="بازنشانی نما">⟲</button>
+            <button type="button" id="chatBtn" class="hidden" title="گفتگو با حریف" aria-label="گفتگو با حریف">💬<span id="chatN" class="hidden"></span></button>
           </div>
         </div>
 
@@ -1562,24 +1637,37 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
         </div>
       </div>
 
-      <!-- Direct Online (WebRTC) Pane -->
+      <!-- Online Room Pane (Risk-style Encrypted Relay + Room Code + Self Profile + Lobby) -->
       <div id="setPaneWebrtc" class="modal-body-flex hidden">
-        <div class="gold" id="rtcStatus" style="font-size:11.5px">آماده برای اتصال مستقیم آنلاین</div>
-        <div class="grid2">
-          <div class="cfg-card">
-            <strong class="mint">۱. میزبان آنلاین</strong>
-            <select id="rtcSeatSel"></select>
-            <button type="button" class="btn btn-sm btn-primary" id="btnRtcMakeOffer">ساخت کد دعوت آنلاین</button>
-            <textarea id="rtcOfferOut" readonly placeholder="کد دعوت آنلاین اینجا ساخته می‌شود..."></textarea>
-            <textarea id="rtcAnswerIn" placeholder="کد پاسخ مهمان را اینجا بچسبانید..."></textarea>
-            <button type="button" class="btn btn-sm btn-gold" id="btnRtcApplyAnswer">تأیید پاسخ مهمان</button>
+        <div class="cfg-card" id="onlineSelfCard">
+          <div style="display:flex;align-items:center;gap:7px">
+            <span class="muted" style="font-weight:700;white-space:nowrap">نام شما:</span>
+            <input type="text" id="onlineMyName" maxlength="24" autocomplete="off" placeholder="نام خود را بنویسید...">
           </div>
-          <div class="cfg-card">
-            <strong class="gold">۲. مهمان آنلاین</strong>
-            <textarea id="rtcOfferIn" placeholder="کد دعوت میزبان را اینجا بچسبانید..."></textarea>
-            <button type="button" class="btn btn-sm btn-primary" id="btnRtcJoinOffer">ساخت کد پاسخ آنلاین</button>
-            <textarea id="rtcAnswerOut" readonly placeholder="کد پاسخ شما برای ارسال به میزبان..."></textarea>
+          <div class="swatch-row" id="onlineMyColors"></div>
+        </div>
+
+        <div class="cfg-card pcount-row" id="onlineHostSettings">
+          <span class="muted" style="font-weight:700">تعداد بازیکنان:</span>
+          <div class="pcount-btns">
+            <button type="button" class="btn btn-sm" id="onlineCount2">۲ نفره</button>
+            <button type="button" class="btn btn-sm active" id="onlineCount3">۳ نفره</button>
+            <button type="button" class="btn btn-sm" id="onlineCount4">۴ نفره</button>
           </div>
+        </div>
+
+        <div class="cfg-card">
+          <div class="online-room-bar">
+            <button type="button" class="btn btn-primary" id="btnHostRoom">ساختن اتاق</button>
+            <input type="text" id="roomCode" placeholder="کد اتاق" maxlength="6" autocomplete="off">
+            <button type="button" class="btn btn-gold" id="btnJoinRoom">پیوستن</button>
+          </div>
+          <div id="netStatus">میزبان تعداد بازیکنان (۲ تا ۴ نفر) را انتخاب می‌کند، اتاق می‌سازد و کد ۵ حرفی را برای دیگران می‌فرستد. هر دستگاه باید به اینترنت وصل باشد.</div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-sm" id="btnOnlineLeave">خروج از اتاق</button>
+          <button type="button" class="btn btn-primary" id="btnStartOnline" disabled>شروع بازی آنلاین</button>
         </div>
       </div>
     </div>
@@ -4394,6 +4482,272 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
 });
 
 
+/* === online.js (Encrypted MQTT-over-WebSocket Relay — exact Risk/index2.html architecture) === */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.RahOnline = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var RELAY_HUBS = [
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker-cn.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt',
+    'wss://test.mosquitto.org:8081/mqtt'
+  ];
+  var CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var TE = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+  var TD = typeof TextDecoder !== 'undefined' ? new TextDecoder() : null;
+
+  async function roomKeys(code) {
+    var hash = new Uint8Array(await crypto.subtle.digest('SHA-256', TE.encode('rahsazan/room/' + code)));
+    var topic = 'rahsazan/v2/' + Array.from(hash.slice(0, 16), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    var base = await crypto.subtle.importKey('raw', TE.encode('rahsazan:' + code), 'PBKDF2', false, ['deriveKey']);
+    var key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: TE.encode('rahsazan-relay-v2'), iterations: 60000, hash: 'SHA-256' },
+      base,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+    return { topic: topic, key: key };
+  }
+
+  async function squeeze(bytes, on) {
+    if (typeof CompressionStream === 'undefined') return null;
+    var s = new Blob([bytes]).stream().pipeThrough(on ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+
+  function mqStr(s) {
+    var b = TE.encode(s);
+    return [b.length >> 8, b.length & 255].concat(Array.from(b));
+  }
+
+  function mqPacket(head, body) {
+    var len = [];
+    var n = body.length;
+    do {
+      var d = n % 128;
+      n = Math.floor(n / 128);
+      if (n) d |= 128;
+      len.push(d);
+    } while (n);
+    var out = new Uint8Array(1 + len.length + body.length);
+    out[0] = head;
+    out.set(len, 1);
+    out.set(body, 1 + len.length);
+    return out;
+  }
+
+  class Hub {
+    constructor(url, topic, onMsg, onUp) {
+      Object.assign(this, { url: url, topic: topic, onMsg: onMsg, onUp: onUp, ws: null, up: false, dead: false, buf: new Uint8Array(0), retry: 2000, ping: 0, timer: 0 });
+      this.connect();
+    }
+    connect() {
+      if (this.dead) return;
+      clearTimeout(this.timer);
+      clearInterval(this.ping);
+      var ws;
+      try { ws = new WebSocket(this.url, 'mqtt'); } catch (e) { return this.later(); }
+      this.ws = ws;
+      this.up = false;
+      this.buf = new Uint8Array(0);
+      ws.binaryType = 'arraybuffer';
+      var self = this;
+      var guard = setTimeout(function () { if (!self.up) try { ws.close(); } catch (e) {} }, 12000);
+      ws.onopen = function () {
+        var id = 'rs' + Math.random().toString(36).slice(2, 12);
+        ws.send(mqPacket(0x10, [0, 4, 77, 81, 84, 84, 4, 2, 0, 60].concat(mqStr(id))));
+      };
+      ws.onmessage = function (e) {
+        var b = new Uint8Array(e.data);
+        var n = new Uint8Array(self.buf.length + b.length);
+        n.set(self.buf);
+        n.set(b, self.buf.length);
+        self.buf = n;
+        self.parse();
+      };
+      ws.onclose = ws.onerror = function () {
+        clearTimeout(guard);
+        if (self.ws !== ws) return;
+        self.up = false;
+        clearInterval(self.ping);
+        self.ws = null;
+        self.later();
+      };
+    }
+    later() {
+      if (this.dead) return;
+      clearTimeout(this.timer);
+      var self = this;
+      this.timer = setTimeout(function () { self.connect(); }, this.retry);
+      this.retry = Math.min(this.retry * 1.6, 15000);
+    }
+    parse() {
+      for (;;) {
+        var b = this.buf;
+        if (b.length < 2) return;
+        var len = 0, mul = 1, i = 1, d;
+        do {
+          if (i >= b.length) return;
+          d = b[i++];
+          len += (d & 127) * mul;
+          mul *= 128;
+        } while (d & 128);
+        if (b.length < i + len) return;
+        var type = b[0] >> 4;
+        var body = b.subarray(i, i + len);
+        this.buf = b.slice(i + len);
+        if (type === 2) {
+          if (body[1] !== 0) { try { this.ws.close(); } catch (e) {} return; }
+          this.ws.send(mqPacket(0x82, [0, 1].concat(mqStr(this.topic + '/#'), [0])));
+        } else if (type === 9) {
+          this.up = true;
+          this.retry = 2000;
+          var self = this;
+          this.ping = setInterval(function () { try { self.ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }, 25000);
+          this.onUp(this);
+        } else if (type === 3) {
+          var tl = (body[0] << 8) | body[1];
+          var topic = TD.decode(body.subarray(2, 2 + tl));
+          var off = 2 + tl + (((b[0] >> 1) & 3) ? 2 : 0);
+          this.onMsg(topic, body.slice(off));
+        }
+      }
+    }
+    publish(topic, payload) {
+      if (this.up) try { this.ws.send(mqPacket(0x30, mqStr(topic).concat(Array.from(payload)))); } catch (e) {}
+    }
+    close() {
+      this.dead = true;
+      clearTimeout(this.timer);
+      clearInterval(this.ping);
+      var ws = this.ws;
+      this.ws = null;
+      this.up = false;
+      try { if (ws) { ws.send(new Uint8Array([0xE0, 0])); ws.close(); } } catch (e) {}
+    }
+  }
+
+  class Relay {
+    constructor(code, role) {
+      var self = this;
+      Object.assign(this, {
+        code: code,
+        role: role || 'm',
+        tag: Math.random().toString(36).slice(2, 10),
+        seq: 0,
+        hubs: [],
+        ev: {},
+        seen: new Set(),
+        chain: Promise.resolve(),
+        rx: Promise.resolve(),
+        closed: false,
+        opened: false,
+        topic: '',
+        key: null,
+        byePkt: null
+      });
+      this.ready = roomKeys(code).then(function (k) {
+        if (self.closed) return;
+        Object.assign(self, k);
+        self.hubs = RELAY_HUBS.map(function (u) {
+          return new Hub(u, k.topic, function (t, p) { self.receive(t, p); }, function () { self.hubUp(); });
+        });
+        var iv = crypto.getRandomValues(new Uint8Array(12));
+        return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k.key, TE.encode(JSON.stringify({ g: self.tag, s: 1e9, m: { t: 'bye' } }))).then(function (ct) {
+          var p = new Uint8Array(13 + ct.byteLength);
+          p[0] = 0;
+          p.set(iv, 1);
+          p.set(new Uint8Array(ct), 13);
+          self.byePkt = p;
+        });
+      });
+      this.wake = function () {
+        if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+          self.hubs.forEach(function (h) { if (!h.up && !h.dead) { h.retry = 500; h.connect(); } });
+        }
+      };
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.wake);
+      if (typeof window !== 'undefined') window.addEventListener('online', this.wake);
+    }
+    get open() { return !this.closed && this.hubs.some(function (h) { return h.up; }); }
+    sendBye() {
+      var self = this;
+      if (this.byePkt && !this.closed) this.hubs.forEach(function (h) { h.publish(self.topic + '/m', self.byePkt); });
+    }
+    get hubCount() { return this.hubs.filter(function (h) { return h.up; }).length; }
+    on(e, f) { (this.ev[e] = this.ev[e] || []).push(f); return this; }
+    emit(e, x) { (this.ev[e] || []).forEach(function (f) { try { f(x); } catch (err) { console.error(err); } }); }
+    hubUp() { if (!this.opened) { this.opened = true; this.emit('open'); } this.emit('up', this.hubCount); }
+    send(obj) {
+      if (this.closed) return;
+      var self = this;
+      var seq = ++this.seq;
+      this.chain = this.chain.then(async function () {
+        if (self.closed || !self.key) return;
+        var raw = TE.encode(JSON.stringify({ g: self.tag, s: seq, m: obj }));
+        var z = raw.length > 600 ? await squeeze(raw, true) : null;
+        var plain = z || raw;
+        var iv = crypto.getRandomValues(new Uint8Array(12));
+        var ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, self.key, plain));
+        var pkt = new Uint8Array(13 + ct.length);
+        pkt[0] = z ? 1 : 0;
+        pkt.set(iv, 1);
+        pkt.set(ct, 13);
+        var topic = self.topic + '/m';
+        self.hubs.forEach(function (h) { h.publish(topic, pkt); });
+      }).catch(function (err) { console.error(err); });
+    }
+    receive(topic, pkt) {
+      if (this.closed || !topic.endsWith('/m') || pkt.length < 14) return;
+      var self = this;
+      this.rx = this.rx.then(async function () {
+        var plain;
+        try {
+          plain = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: pkt.slice(1, 13) }, self.key, pkt.slice(13)));
+        } catch (e) { return; }
+        if (pkt[0] === 1) plain = await squeeze(plain, false);
+        var msg = JSON.parse(TD.decode(plain));
+        if (!msg || typeof msg.g !== 'string' || !Number.isInteger(msg.s) || !msg.m) return;
+        if (msg.g === self.tag) return;
+        var id = msg.g + ':' + msg.s;
+        if (self.seen.has(id)) return;
+        self.seen.add(id);
+        if (self.seen.size > 1600) self.seen = new Set(Array.from(self.seen).slice(-800));
+        self.emit('data', Object.assign(msg.m, { _from: msg.g }));
+      }).catch(function () {});
+    }
+    close() {
+      this.closed = true;
+      this.hubs.forEach(function (h) { h.close(); });
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', this.wake);
+      if (typeof window !== 'undefined') window.removeEventListener('online', this.wake);
+    }
+  }
+
+  function newCode() {
+    var out = '';
+    for (var i = 0; i < 5; i++) {
+      out += CODE_ABC[crypto.getRandomValues(new Uint8Array(1))[0] % 32];
+    }
+    return out;
+  }
+
+  return {
+    RELAY_HUBS: RELAY_HUBS,
+    CODE_ABC: CODE_ABC,
+    Relay: Relay,
+    newCode: newCode
+  };
+});
+
+
 /* === renderer3d.js === */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -5857,7 +6211,7 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
   var Maps = window.RahMaps;
   var Engine = window.RahEngine;
   var AI = window.RahAI;
-  var RTC = window.RahRTC;
+  var OnlineMod = window.RahOnline;
   var RendererMod = window.RahRenderer;
 
   var AUTOSAVE_KEY = 'rahsazan_v5_autosave';
@@ -5977,11 +6331,40 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
   var tradeStatusErr = false;
   var lastActiveHumanId = null;
 
-  // WebRTC serverless LAN state
-  var rtcSession = null;
+  // Online Encrypted Relay & Live Chat State (exact Risk/index2.html architecture)
+  var ONLINE_NAME_KEY = 'rahsazan_online_name';
+  var ONLINE_COLOR_KEY = 'rahsazan_online_color';
+  var DEFAULT_ONLINE_NAMES = ['بازیکن اول', 'بازیکن دوم', 'بازیکن سوم', 'بازیکن چهارم'];
+  var BOT_DIFF_IDS = ['easy', 'medium', 'hard'];
+  var BOT_DIFF_LABELS = { easy: 'آسان', medium: 'متوسط', hard: 'سخت' };
+
+  var NET = {
+    relay: null,
+    conn: null,
+    me: 0,
+    isHost: false,
+    maxPlayers: 3,
+    code: '',
+    roster: [],
+    inMatch: false,
+    beat: 0,
+    waitT: 0,
+    peerSeen: {},
+    peerStale: {}
+  };
   var netRole = null;
   var netSeatIndex = null;
   var netPlayerId = null;
+
+  var onlineProfile = {
+    name: (function () { try { return localStorage.getItem(ONLINE_NAME_KEY) || ''; } catch (e) { return ''; } })(),
+    colorId: (function () { try { return localStorage.getItem(ONLINE_COLOR_KEY) || Maps.COLOR_SWATCHES[0].id; } catch (e) { return Maps.COLOR_SWATCHES[0].id; } })()
+  };
+
+  var CHAT = [];
+  var chatUnread = 0;
+  var chatOutTimes = [];
+  var chatInTimes = [];
 
   var setupDraft = {
     mapId: 'photo_isle',
@@ -6378,12 +6761,8 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
     if (netRole === 'guest' && netPlayerId) {
       return Engine.getPlayer(state, netPlayerId) || cur;
     }
-    if (netRole === 'host') {
-      if (cur && !cur.isBot && isSeatControlledLocallyByHost(cur.id)) {
-        lastActiveHumanId = cur.id;
-        return cur;
-      }
-      return Engine.getPlayer(state, netPlayerId || 'p1') || cur;
+    if (netRole === 'host' && netPlayerId) {
+      return Engine.getPlayer(state, netPlayerId) || cur;
     }
     var humans = state.players.filter(function (p) { return !p.isBot; });
     if (humans.length === 1) {
@@ -6453,23 +6832,13 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
     if (!state || state.phase === 'ended') return false;
     var cur = Engine.getCurrentPlayer(state);
     if (!cur || cur.isBot) return false;
-    if (netRole === 'guest') return cur.id === netPlayerId;
-    if (netRole === 'host' && rtcSession) {
-      var remoteSeats = rtcSession.getConnectedSeats();
-      for (var i = 0; i < remoteSeats.length; i++) {
-        if ('p' + (remoteSeats[i] + 1) === cur.id) return false;
-      }
-    }
+    if (netRole === 'guest' || netRole === 'host') return cur.id === netPlayerId;
     return true;
   }
 
   function isSeatControlledLocallyByHost(playerId) {
-    if (netRole !== 'host' || !rtcSession) return false;
-    var remoteSeats = rtcSession.getConnectedSeats();
-    for (var i = 0; i < remoteSeats.length; i++) {
-      if ('p' + (remoteSeats[i] + 1) === playerId) return false;
-    }
-    return true;
+    if (netRole !== 'host') return false;
+    return playerId === (netPlayerId || 'p1');
   }
 
   function canLocalUserRespondToPendingTrade() {
@@ -7369,6 +7738,7 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
     invalidateLegalCache();
     renderTopAndBoardHud();
     renderSidebar();
+    renderChat();
     renderTradeModal();
     renderVictory();
     renderFrame();
@@ -7407,9 +7777,10 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
 
   function dispatchTradeAction(actorId, action) {
     if (!state) return;
-    if (netRole === 'guest' && rtcSession) {
+    if (netRole === 'guest' && NET.conn) {
       if (netPlayerId !== actorId) return;
-      rtcSession.sendGuestAction(action);
+      if (!NET.conn.open) { showToast('اتصال آنلاین برقرار نیست.', true); return; }
+      NET.conn.send({ t: 'action', action: action });
       return;
     }
     var trBefore = state.pendingTrade ? JSON.parse(JSON.stringify(state.pendingTrade)) : null;
@@ -7438,14 +7809,15 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
       setTradeStatus((actorP ? actorP.name : '') + ' پیشنهاد متقابل ارسال کرد.', false);
       handleBotTradeResponseOnHostOrLocal();
     }
-    if (netRole === 'host' && rtcSession) rtcSession.broadcastFromHost();
+    if (netRole === 'host' && NET.conn) broadcastOnlineState();
     renderAll();
   }
 
   function dispatchAction(action) {
     if (!state || !isLocalHumanTurn()) return;
-    if (netRole === 'guest' && rtcSession) {
-      if (!rtcSession.sendGuestAction(action)) showToast('اتصال آنلاین برقرار نیست.', true);
+    if (netRole === 'guest' && NET.conn) {
+      if (!NET.conn.open) { showToast('اتصال آنلاین برقرار نیست.', true); return; }
+      NET.conn.send({ t: 'action', action: action });
       return;
     }
 
@@ -7476,7 +7848,7 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
       undoStack = [];
     }
 
-    if (netRole === 'host' && rtcSession) rtcSession.broadcastFromHost();
+    if (netRole === 'host' && NET.conn) broadcastOnlineState();
     renderAll();
     scheduleBotIfNeeded();
   }
@@ -7493,24 +7865,20 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
       var active = Engine.getCurrentPlayer(state);
       if (!active || !active.isBot) return;
       AI.playBotTurn(state, active.id);
-      if (netRole === 'host' && rtcSession) rtcSession.broadcastFromHost();
+      if (netRole === 'host' && NET.conn) broadcastOnlineState();
       renderAll();
       scheduleBotIfNeeded();
     }, 850);
   }
 
   function startNewMatch(cfg, opts) {
-    var options = typeof opts === 'boolean' ? { keepHostRtc: opts } : (opts || {});
+    var options = typeof opts === 'boolean' ? { keepOnline: opts } : (opts || {});
     clearBotTimer();
     closeAllRollOverlays();
-    if (!options.keepHostRtc && rtcSession) {
-      rtcSession.closeAll();
-      rtcSession = null;
-      netRole = null;
-      netSeatIndex = null;
-      netPlayerId = null;
+    if (!options.keepOnline && NET.relay) {
+      netClose(false);
     }
-    hasActiveOfflineMatch = !options.keepHostRtc;
+    hasActiveOfflineMatch = !options.keepOnline;
     undoStack = [];
     renderedRollSeq = -1;
     lastShownTraySeq = 0;
@@ -7518,16 +7886,865 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
     setTradeStatus('', false);
     lastConfig = JSON.parse(JSON.stringify(cfg));
     state = Engine.createGame(cfg);
+    if (options.keepOnline) {
+      state.rev = 1;
+      state.seatTags = NET.roster.map(function (r) { return r.bot ? null : r.tag; });
+    }
     ui.buildMode = 'auto';
     ui.hoverTarget = null;
     ui.counterMode = false;
     if (!options.keepModalOpen) $('settingsModal').classList.add('hidden');
     $('victoryModal').classList.add('hidden');
     $('tradeModal').classList.add('hidden');
-    if (options.keepHostRtc && rtcSession) rtcSession.broadcastFromHost();
+    if (options.keepOnline && NET.conn) broadcastOnlineState();
     renderAll();
     scheduleBotIfNeeded();
   }
+
+  /* ===================== ONLINE ROOM, LOBBY & LIVE CHAT (Risk/index2.html architecture) ===================== */
+  function faDigits(n) {
+    return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+  }
+
+  function cleanText(v) {
+    return String(v || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  }
+
+  function onlinePlayerName(v, fallback) {
+    var c = cleanText(v);
+    return c || fallback;
+  }
+
+  function freeColorId(takenIds, preferredId) {
+    var taken = {};
+    for (var i = 0; i < (takenIds || []).length; i++) {
+      if (takenIds[i]) taken[takenIds[i]] = true;
+    }
+    if (preferredId && !taken[preferredId]) return preferredId;
+    for (var j = 0; j < Maps.COLOR_SWATCHES.length; j++) {
+      if (!taken[Maps.COLOR_SWATCHES[j].id]) return Maps.COLOR_SWATCHES[j].id;
+    }
+    return preferredId || Maps.COLOR_SWATCHES[0].id;
+  }
+
+  function setNetStatus(html) {
+    var el = $('netStatus');
+    if (el) el.innerHTML = html;
+  }
+
+  function publicRoster() {
+    return NET.roster.map(function (r) {
+      return {
+        tag: r.tag || null,
+        name: r.name || '',
+        colorId: r.colorId,
+        bot: !!r.bot,
+        difficulty: r.difficulty || 'medium'
+      };
+    });
+  }
+
+  function seatOfTag(tag) {
+    if (!tag) return -1;
+    if (NET.inMatch && state && Array.isArray(state.seatTags)) {
+      var idx = state.seatTags.indexOf(tag);
+      if (idx >= 0) return idx;
+    }
+    for (var i = 0; i < NET.roster.length; i++) {
+      if (NET.roster[i] && NET.roster[i].tag === tag) return i;
+    }
+    return -1;
+  }
+
+  function onlineOtherColorIds() {
+    var out = [];
+    for (var i = 0; i < NET.roster.length; i++) {
+      var r = NET.roster[i];
+      if (i !== NET.me && r && (r.tag || r.bot)) out.push(r.colorId);
+    }
+    return out;
+  }
+
+  function canStartOnline() {
+    if (!NET.isHost || !NET.relay || !NET.relay.open || NET.roster.length < 2) return false;
+    var allFilled = NET.roster.every(function (r) { return r.bot || r.tag; });
+    var hasRemote = NET.roster.slice(1).some(function (r) { return !r.bot && r.tag; });
+    return allFilled && hasRemote;
+  }
+
+  function netClose(quiet) {
+    var relay = NET.relay;
+    var conn = NET.conn;
+    if (!quiet && (conn || relay) && (conn || relay).open) {
+      try { (conn || relay).sendBye(); } catch (e) {}
+    }
+    clearInterval(NET.beat);
+    clearInterval(NET.waitT);
+    NET.relay = null;
+    NET.conn = null;
+    NET.isHost = false;
+    NET.inMatch = false;
+    NET.code = '';
+    NET.roster = [];
+    NET.peerSeen = {};
+    NET.peerStale = {};
+    NET.me = 0;
+    netRole = null;
+    netSeatIndex = null;
+    netPlayerId = null;
+    try { if (relay) relay.close(); } catch (e) {}
+    CHAT.length = 0;
+    chatUnread = 0;
+    renderChat();
+    if ($('btnStartOnline')) $('btnStartOnline').disabled = true;
+    if ($('onlineHostSettings')) $('onlineHostSettings').classList.remove('hidden');
+  }
+
+  function netStart() {
+    netClose(false);
+    if (!OnlineMod || !window.crypto || !crypto.subtle || !window.WebSocket) {
+      setNetStatus('⚠️ این مرورگر از بازی آنلاین پشتیبانی نمی‌کند. لطفاً صفحه را با https و یک مرورگر به‌روز باز کنید.');
+      return false;
+    }
+    setNetStatus('⏳ در حال اتصال به سرور…');
+    return true;
+  }
+
+  function hubWatch(relay, okMsg) {
+    setTimeout(function () {
+      if (NET.relay === relay && !relay.open) {
+        setNetStatus('⚠️ اتصال به سرور برقرار نشد. اینترنت این دستگاه را بررسی کنید؛ تلاش ادامه دارد…');
+      }
+    }, 15000);
+    relay.on('open', function () {
+      if (NET.relay === relay) okMsg();
+    });
+  }
+
+  function renderOnlineSelfProfile() {
+    var nameInp = $('onlineMyName');
+    if (nameInp && nameInp.value !== onlineProfile.name) {
+      nameInp.value = onlineProfile.name;
+    }
+    var swWrap = $('onlineMyColors');
+    if (!swWrap) return;
+    swWrap.textContent = '';
+    var takenIds = NET.relay ? onlineOtherColorIds() : [];
+    var takenMap = {};
+    for (var t = 0; t < takenIds.length; t++) takenMap[takenIds[t]] = true;
+
+    Maps.COLOR_SWATCHES.forEach(function (swatch) {
+      var isTaken = !!takenMap[swatch.id];
+      var sb = document.createElement('button');
+      sb.type = 'button';
+      sb.className = 'swatch-btn' + (onlineProfile.colorId === swatch.id ? ' sel' : '') + (isTaken ? ' taken' : '');
+      sb.disabled = isTaken;
+      sb.title = isTaken ? (swatch.name + ' (انتخاب‌شده توسط بازیکن دیگر)') : swatch.name;
+      var dot = document.createElement('span');
+      dot.className = 'swatch-dot';
+      dot.style.background = swatch.color;
+      sb.appendChild(dot);
+      sb.appendChild(document.createTextNode(swatch.name.split(' ')[0]));
+      sb.addEventListener('click', function () {
+        if (isTaken) return;
+        onlineProfile.colorId = swatch.id;
+        try { localStorage.setItem(ONLINE_COLOR_KEY, swatch.id); } catch (e) {}
+        onOnlineProfileChange();
+        renderOnlineSelfProfile();
+      });
+      swWrap.appendChild(sb);
+    });
+
+    if ($('onlineHostSettings')) {
+      $('onlineHostSettings').classList.toggle('hidden', !!(NET.relay && !NET.isHost));
+    }
+    [2, 3, 4].forEach(function (cnt) {
+      var b = $('onlineCount' + cnt);
+      if (b) b.classList.toggle('active', setupDraft.playerCount === cnt);
+    });
+  }
+
+  function onOnlineProfileChange() {
+    if (!NET.relay || NET.inMatch) return;
+    var fallback = NET.isHost ? DEFAULT_ONLINE_NAMES[0] : (DEFAULT_ONLINE_NAMES[NET.me >= 0 ? NET.me : 1] || 'مهمان');
+    var cleanName = onlinePlayerName(onlineProfile.name, fallback);
+    if (NET.isHost && NET.roster[0]) {
+      NET.roster[0].name = cleanName;
+      NET.roster[0].colorId = onlineProfile.colorId;
+      for (var k = 1; k < NET.roster.length; k++) {
+        if (NET.roster[k].bot) {
+          var others = NET.roster.filter(function (x, j) { return j !== k && (x.tag || x.bot); }).map(function (x) { return x.colorId; });
+          NET.roster[k].colorId = freeColorId(others, NET.roster[k].colorId);
+        }
+      }
+      broadcastLobby();
+      renderLobbyStatus();
+    } else if (NET.conn && NET.me > 0) {
+      NET.conn.send({ t: 'look', seat: NET.me, name: cleanName, colorId: onlineProfile.colorId });
+    }
+  }
+
+  function broadcastLobby() {
+    if (NET.isHost && NET.relay && NET.relay.open) {
+      NET.relay.send({
+        t: 'lobby',
+        maxPlayers: NET.maxPlayers,
+        roster: publicRoster(),
+        mapId: setupDraft.mapId,
+        seasonMode: setupDraft.seasonMode,
+        targetGlory: setupDraft.targetGlory
+      });
+    }
+  }
+
+  function renderLobbyStatus() {
+    if (!NET.relay || NET.inMatch) return;
+    var n = NET.roster.length;
+    var filled = NET.roster.filter(function (r) { return r.bot || r.tag; }).length;
+    var mapMeta = Maps.getMap(setupDraft.mapId);
+
+    var head = NET.isHost
+      ? 'کد اتاق (' + faDigits(n) + ' نفره • ' + mapMeta.name + '): <span class="code">' + NET.code + '</span><div class="muted" style="font-size:11px;margin-top:4px">این کد ۵ حرفی را برای دوستانتان بفرستید (' + faDigits(filled) + ' از ' + faDigits(n) + ' آماده).</div>'
+      : '✅ وصل شدید به اتاق <b class="gold">' + NET.code + '</b> (' + faDigits(n) + ' نفره • ' + mapMeta.name + ') — منتظر شروع میزبان (' + faDigits(filled) + ' از ' + faDigits(n) + ' آماده)…';
+
+    var container = document.createElement('div');
+    container.innerHTML = head;
+    var list = document.createElement('div');
+    list.className = 'lobList';
+
+    NET.roster.forEach(function (r, i) {
+      var sw = Maps.getSwatch(r.colorId);
+      var isMe = i === NET.me;
+      var row = document.createElement('div');
+      row.className = 'lobRow';
+
+      var dot = document.createElement('span');
+      dot.className = 'lobDot';
+      dot.style.color = (r.tag || r.bot) ? sw.color : '#4a6272';
+      dot.textContent = '●';
+      row.appendChild(dot);
+
+      var seatLbl = document.createElement('span');
+      seatLbl.className = 'muted';
+      seatLbl.textContent = 'نفر ' + faDigits(i + 1) + ':';
+      row.appendChild(seatLbl);
+
+      if (r.bot) {
+        if (NET.isHost) {
+          var diffBtn = document.createElement('button');
+          diffBtn.type = 'button';
+          diffBtn.className = 'lobBtn';
+          diffBtn.style.marginInlineStart = '0';
+          diffBtn.style.color = 'var(--gold)';
+          diffBtn.textContent = '🤖 ربات (' + (BOT_DIFF_LABELS[r.difficulty] || 'متوسط') + ')';
+          diffBtn.addEventListener('click', function () { cycleOnlineBotLevel(i); });
+          row.appendChild(diffBtn);
+
+          var humanBtn = document.createElement('button');
+          humanBtn.type = 'button';
+          humanBtn.className = 'lobBtn';
+          humanBtn.textContent = '👤 بازیکن';
+          humanBtn.addEventListener('click', function () { toggleOnlineBot(i); });
+          row.appendChild(humanBtn);
+        } else {
+          var botTag = document.createElement('span');
+          botTag.className = 'lobTag';
+          botTag.textContent = '🤖 ربات (' + (BOT_DIFF_LABELS[r.difficulty] || 'متوسط') + ')';
+          row.appendChild(botTag);
+        }
+      } else if (r.tag) {
+        var bName = document.createElement('b');
+        bName.style.color = sw.color;
+        bName.textContent = r.name || DEFAULT_ONLINE_NAMES[i];
+        row.appendChild(bName);
+
+        var metaS = document.createElement('small');
+        metaS.className = 'muted';
+        metaS.textContent = '(' + sw.name.split(' ')[0] + (isMe ? ' · شما' : '') + ')';
+        row.appendChild(metaS);
+
+        if (NET.isHost && i > 0) {
+          var kickBtn = document.createElement('button');
+          kickBtn.type = 'button';
+          kickBtn.className = 'lobBtn';
+          kickBtn.title = 'حذف از اتاق';
+          kickBtn.textContent = '✕';
+          kickBtn.addEventListener('click', function () { kickOnlineSeat(i); });
+          row.appendChild(kickBtn);
+        }
+      } else {
+        var waitS = document.createElement('span');
+        waitS.className = 'muted';
+        waitS.textContent = '⏳ منتظر بازیکن…';
+        row.appendChild(waitS);
+
+        if (NET.isHost) {
+          var addBotBtn = document.createElement('button');
+          addBotBtn.type = 'button';
+          addBotBtn.className = 'lobBtn';
+          addBotBtn.textContent = '🤖 ربات';
+          addBotBtn.addEventListener('click', function () { toggleOnlineBot(i); });
+          row.appendChild(addBotBtn);
+        }
+      }
+      list.appendChild(row);
+    });
+
+    container.appendChild(list);
+    var statusEl = $('netStatus');
+    if (statusEl) {
+      statusEl.textContent = '';
+      statusEl.appendChild(container);
+    }
+    if ($('btnStartOnline')) $('btnStartOnline').disabled = !canStartOnline();
+    renderOnlineSelfProfile();
+  }
+
+  function toggleOnlineBot(i) {
+    if (!NET.isHost || i < 1 || i >= NET.roster.length || NET.inMatch) return;
+    var r = NET.roster[i];
+    if (r.tag) return;
+    r.bot = !r.bot;
+    r.difficulty = 'medium';
+    if (r.bot) {
+      var others = NET.roster.filter(function (x, k) { return k !== i && (x.tag || x.bot); }).map(function (x) { return x.colorId; });
+      r.colorId = freeColorId(others, r.colorId);
+      r.name = 'ربات ' + faDigits(i);
+    } else {
+      r.name = '';
+    }
+    broadcastLobby();
+    renderLobbyStatus();
+  }
+
+  function cycleOnlineBotLevel(i) {
+    if (!NET.isHost || i < 1 || i >= NET.roster.length || !NET.roster[i].bot || NET.inMatch) return;
+    var idx = BOT_DIFF_IDS.indexOf(NET.roster[i].difficulty || 'medium');
+    NET.roster[i].difficulty = BOT_DIFF_IDS[(idx + 1) % BOT_DIFF_IDS.length];
+    broadcastLobby();
+    renderLobbyStatus();
+  }
+
+  function kickOnlineSeat(i) {
+    if (!NET.isHost || i < 1 || i >= NET.roster.length || NET.inMatch) return;
+    var tag = NET.roster[i].tag;
+    if (!tag) return;
+    NET.relay.send({ t: 'kicked', to: tag });
+    NET.roster[i].tag = null;
+    NET.roster[i].name = '';
+    NET.roster[i].seen = 0;
+    broadcastLobby();
+    renderLobbyStatus();
+  }
+
+  function syncHostOnlineCount(n) {
+    setupDraft.playerCount = Math.max(2, Math.min(4, n));
+    if ($('quickPlayerSel')) $('quickPlayerSel').value = String(setupDraft.playerCount);
+    if ($('setPlayerCount')) $('setPlayerCount').value = String(setupDraft.playerCount);
+    if (!NET.isHost || !NET.relay || NET.inMatch) {
+      renderOnlineSelfProfile();
+      return;
+    }
+    NET.maxPlayers = setupDraft.playerCount;
+    while (NET.roster.length > NET.maxPlayers) {
+      var dropped = NET.roster.pop();
+      if (dropped && dropped.tag) NET.relay.send({ t: 'kicked', to: dropped.tag });
+    }
+    while (NET.roster.length < NET.maxPlayers) {
+      var k = NET.roster.length;
+      NET.roster.push({
+        tag: null,
+        name: '',
+        colorId: freeColorId(NET.roster.map(function (x) { return x.colorId; }), Maps.COLOR_SWATCHES[k % Maps.COLOR_SWATCHES.length].id),
+        bot: false,
+        difficulty: 'medium',
+        seen: 0
+      });
+    }
+    broadcastLobby();
+    renderLobbyStatus();
+  }
+
+  function applyLobbyRoster(roster, maxPlayers) {
+    if (!Array.isArray(roster) || roster.length < 2) return;
+    NET.maxPlayers = Math.min(4, Math.max(2, maxPlayers || roster.length));
+    NET.roster = roster.slice(0, NET.maxPlayers).map(function (r, i) {
+      return {
+        tag: r.tag || null,
+        name: cleanText(r.name || ''),
+        colorId: r.colorId || Maps.COLOR_SWATCHES[i % Maps.COLOR_SWATCHES.length].id,
+        bot: !!r.bot,
+        difficulty: BOT_DIFF_IDS.indexOf(r.difficulty) >= 0 ? r.difficulty : 'medium',
+        seen: Date.now()
+      };
+    });
+    if (NET.me >= 0 && NET.roster[NET.me]) {
+      onlineProfile.colorId = NET.roster[NET.me].colorId;
+    }
+  }
+
+  function hostRoom() {
+    if (!netStart()) return;
+    var code = OnlineMod.newCode();
+    var relay = NET.relay = new OnlineMod.Relay(code, 'm');
+    NET.me = 0;
+    NET.isHost = true;
+    NET.code = code;
+    NET.maxPlayers = setupDraft.playerCount;
+    NET.conn = relay;
+    netRole = 'host';
+    netSeatIndex = 0;
+    netPlayerId = 'p1';
+
+    var hostName = onlinePlayerName(onlineProfile.name, DEFAULT_ONLINE_NAMES[0]);
+    NET.roster = [];
+    for (var i = 0; i < setupDraft.playerCount; i++) {
+      var usedCols = NET.roster.map(function (x) { return x.colorId; });
+      NET.roster.push({
+        tag: i === 0 ? relay.tag : null,
+        name: i === 0 ? hostName : '',
+        colorId: i === 0 ? onlineProfile.colorId : freeColorId(usedCols, Maps.COLOR_SWATCHES[i % Maps.COLOR_SWATCHES.length].id),
+        bot: false,
+        difficulty: 'medium',
+        seen: i === 0 ? Date.now() : 0
+      });
+    }
+    hubWatch(relay, function () {
+      renderLobbyStatus();
+      renderChat();
+    });
+    watchOnlineConn(relay);
+  }
+
+  function joinRoom() {
+    var codeInp = $('roomCode');
+    var code = (codeInp ? codeInp.value : '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length < 5) {
+      setNetStatus('کد پنج‌حرفی اتاق را وارد کنید.');
+      return;
+    }
+    if (!netStart()) return;
+    var relay = NET.relay = new OnlineMod.Relay(code, 'm');
+    NET.me = -1;
+    NET.isHost = false;
+    NET.code = code;
+    NET.roster = [];
+    netRole = 'guest';
+
+    var myName = onlinePlayerName(onlineProfile.name, 'مهمان');
+    var tries = 0;
+    var welcomed = false;
+
+    hubWatch(relay, function () {
+      if (welcomed) return;
+      setNetStatus('⏳ در جست‌وجوی اتاق ' + code + '…');
+      clearInterval(NET.waitT);
+      NET.waitT = setInterval(function () {
+        if (NET.relay !== relay || welcomed) { clearInterval(NET.waitT); return; }
+        relay.send({ t: 'hello', name: myName, colorId: onlineProfile.colorId });
+        if (++tries === 8) {
+          setNetStatus('⏳ هنوز پاسخی از میزبان نیامده. کد را دوباره بررسی کنید و مطمئن شوید صفحهٔ میزبان باز است…');
+        }
+      }, 2000);
+      relay.send({ t: 'hello', name: myName, colorId: onlineProfile.colorId });
+    });
+
+    relay.on('data', function (m) {
+      if (welcomed) return;
+      if (m.t === 'full' && m.to === relay.tag) {
+        clearInterval(NET.waitT);
+        netClose(true);
+        setNetStatus('⚠️ ظرفیت این اتاق پر است یا بازی قبلاً شروع شده است.');
+        return;
+      }
+      if (m.t === 'welcome' && m.to === relay.tag && Number.isInteger(m.seat)) {
+        welcomed = true;
+        clearInterval(NET.waitT);
+        NET.me = m.seat;
+        NET.maxPlayers = m.maxPlayers || 2;
+        NET.conn = relay;
+        netSeatIndex = m.seat;
+        netPlayerId = 'p' + (m.seat + 1);
+        if (m.mapId) setupDraft.mapId = m.mapId;
+        if (m.seasonMode) setupDraft.seasonMode = m.seasonMode;
+        if (m.targetGlory) setupDraft.targetGlory = m.targetGlory;
+        applyLobbyRoster(m.roster, m.maxPlayers);
+        watchOnlineConn(relay);
+        renderLobbyStatus();
+        renderChat();
+      }
+    });
+  }
+
+  function startOnlineMatch() {
+    if (!canStartOnline()) return;
+    NET.inMatch = true;
+    CHAT.length = 0;
+    chatUnread = 0;
+    var now = Date.now();
+    NET.roster.forEach(function (r, i) {
+      NET.peerSeen[i] = now;
+      NET.peerStale[i] = false;
+    });
+    var playersCfg = NET.roster.map(function (r, i) {
+      return {
+        name: r.bot ? ('ربات ' + faDigits(i) + ' (' + (BOT_DIFF_LABELS[r.difficulty] || 'متوسط') + ')') : onlinePlayerName(r.name, DEFAULT_ONLINE_NAMES[i]),
+        isBot: !!r.bot,
+        difficulty: r.difficulty || 'medium',
+        colorId: r.colorId
+      };
+    });
+    startNewMatch({
+      mapId: setupDraft.mapId,
+      seasonMode: setupDraft.seasonMode,
+      targetGlory: setupDraft.targetGlory,
+      players: playersCfg
+    }, { keepOnline: true, keepModalOpen: false });
+    renderChat();
+  }
+
+  function broadcastOnlineState() {
+    if (!NET.conn || !NET.conn.open || !state) return;
+    state.rev = (state.rev || 0) + 1;
+    NET.conn.send({ t: 'state', rev: state.rev, j: Engine.serializeState(state) });
+  }
+
+  function watchOnlineConn(conn) {
+    conn.on('data', function (m) { onNet(m); });
+    conn.on('up', function () {
+      if (NET.conn !== conn) return;
+      if (NET.inMatch && NET.isHost) broadcastOnlineState();
+      else if (NET.isHost) broadcastLobby();
+    });
+    var now = Date.now();
+    NET.roster.forEach(function (r, i) { if (r.tag) NET.peerSeen[i] = now; });
+    clearInterval(NET.beat);
+    NET.beat = setInterval(function () {
+      if (NET.conn !== conn) { clearInterval(NET.beat); return; }
+      conn.send({ t: 'ping', seat: NET.me, rev: (NET.inMatch && state) ? (state.rev || 0) : 0 });
+      var t = Date.now();
+      if (NET.inMatch && state && state.phase !== 'ended') {
+        for (var k = 0; k < state.players.length; k++) {
+          if (k === NET.me || state.players[k].isBot) continue;
+          var last = NET.peerSeen[k] || now;
+          if (!NET.peerStale[k] && t - last > 25000) {
+            NET.peerStale[k] = true;
+            showToast('⚠️ صدایی از ' + state.players[k].name + ' نمی‌آید…', true);
+          }
+        }
+      } else if (!NET.isHost && NET.roster[0]) {
+        var hostLast = NET.peerSeen[0] || now;
+        if (t - hostLast > 60000) {
+          netClose(true);
+          showToast('🚪 ارتباط با میزبان قطع شد.', true);
+          setNetStatus('🚪 ارتباط با میزبان قطع شد.<br>برای بازی دوباره، اتاق تازه‌ای بسازید یا دوباره بپیوندید.');
+        }
+      }
+    }, 4000);
+  }
+
+  function applyRemoteState(rawState) {
+    if (!rawState || !Array.isArray(rawState.players)) return;
+    if (NET.inMatch && state && rawState.rev && state.rev && rawState.rev < state.rev) return;
+    var firstSync = !NET.inMatch;
+    NET.inMatch = true;
+    hasActiveOfflineMatch = false;
+    state = rawState;
+    if (firstSync) {
+      CHAT.length = 0;
+      chatUnread = 0;
+      renderedRollSeq = state.lastRoll ? state.lastRoll.seq : 0;
+      lastShownTraySeq = renderedRollSeq;
+      var now = Date.now();
+      for (var k = 0; k < state.players.length; k++) {
+        NET.peerSeen[k] = now;
+        NET.peerStale[k] = false;
+      }
+    }
+    $('settingsModal').classList.add('hidden');
+    renderAll();
+    renderChat();
+  }
+
+  function onNet(m) {
+    if (!m || typeof m !== 'object') return;
+    var sender = seatOfTag(m._from);
+    if (sender >= 0) {
+      NET.peerSeen[sender] = Date.now();
+      if (NET.roster[sender]) NET.roster[sender].seen = Date.now();
+      if (NET.peerStale[sender]) {
+        NET.peerStale[sender] = false;
+        if (NET.inMatch && state && state.players[sender]) {
+          showToast('✅ ارتباط با ' + state.players[sender].name + ' دوباره برقرار شد.');
+          if (NET.isHost) broadcastOnlineState();
+        }
+      }
+    }
+
+    if (m.t === 'ping') {
+      if (NET.isHost && NET.inMatch && state && Number.isInteger(m.rev) && m.rev < (state.rev || 0)) {
+        NET.conn.send({ t: 'state', rev: state.rev, j: Engine.serializeState(state) });
+      }
+      return;
+    }
+    if (m.t === 'welcome') return;
+    if (m.t === 'chat') { recvChat(m, sender); return; }
+
+    if (m.t === 'kicked' && NET.relay && m.to === NET.relay.tag) {
+      netClose(true);
+      showToast('🚪 میزبان شما را از اتاق خارج کرد یا ظرفیت اتاق را تغییر داد.', true);
+      setNetStatus('🚪 میزبان شما را از اتاق خارج کرد یا ظرفیت اتاق را تغییر داد.');
+      return;
+    }
+
+    if (m.t === 'lobby' && !NET.isHost && !NET.inMatch) {
+      if (m.mapId) setupDraft.mapId = m.mapId;
+      if (m.seasonMode) setupDraft.seasonMode = m.seasonMode;
+      if (m.targetGlory) setupDraft.targetGlory = m.targetGlory;
+      applyLobbyRoster(m.roster, m.maxPlayers);
+      renderLobbyStatus();
+      return;
+    }
+
+    if (m.t === 'bye') {
+      if (NET.inMatch && state && state.phase !== 'ended') {
+        var leftPlayer = (sender >= 0 && state.players[sender]) ? state.players[sender].name : 'حریف';
+        showToast('🚪 ' + leftPlayer + ' اتاق را ترک کرد.', true);
+        if (!NET.isHost && sender === 0) {
+          netClose(true);
+          setNetStatus('🚪 میزبان بازی را ترک کرد.');
+        }
+        return;
+      }
+      if (!NET.isHost && sender === 0) {
+        netClose(true);
+        showToast('🚪 میزبان اتاق را بست.', true);
+        setNetStatus('🚪 میزبان اتاق را بست.');
+        return;
+      }
+      if (NET.isHost && sender > 0 && NET.roster[sender]) {
+        var lName = NET.roster[sender].name || ('نفر ' + faDigits(sender + 1));
+        NET.roster[sender].tag = null;
+        NET.roster[sender].name = '';
+        NET.roster[sender].seen = 0;
+        showToast('🚪 ' + lName + ' اتاق را ترک کرد.');
+        broadcastLobby();
+        renderLobbyStatus();
+      }
+      return;
+    }
+
+    if (m.t === 'hello' && NET.isHost) {
+      var relay = NET.relay;
+      if (!relay) return;
+      if (NET.inMatch && state && state.phase !== 'ended') {
+        var rSeat = Array.isArray(state.seatTags) ? state.seatTags.indexOf(m._from) : -1;
+        if (rSeat < 0) {
+          for (var rk = 1; rk < state.players.length; rk++) {
+            if (!state.players[rk].isBot && (NET.peerStale[rk] || Date.now() - (NET.peerSeen[rk] || 0) > 20000)) {
+              rSeat = rk;
+              break;
+            }
+          }
+        }
+        if (rSeat > 0) {
+          if (Array.isArray(state.seatTags)) state.seatTags[rSeat] = m._from;
+          if (NET.roster[rSeat]) { NET.roster[rSeat].tag = m._from; NET.roster[rSeat].seen = Date.now(); }
+          NET.peerSeen[rSeat] = Date.now();
+          NET.peerStale[rSeat] = false;
+          relay.send({ t: 'welcome', to: m._from, seat: rSeat, maxPlayers: state.players.length, roster: publicRoster(), mapId: setupDraft.mapId, seasonMode: setupDraft.seasonMode, targetGlory: setupDraft.targetGlory });
+          NET.conn.send({ t: 'state', rev: state.rev || 1, j: Engine.serializeState(state) });
+          showToast('✅ ' + state.players[rSeat].name + ' دوباره وصل شد.');
+        } else {
+          relay.send({ t: 'full', to: m._from });
+        }
+        return;
+      }
+
+      var seat = -1;
+      for (var s1 = 1; s1 < NET.roster.length; s1++) {
+        if (NET.roster[s1].tag === m._from) { seat = s1; break; }
+      }
+      if (seat < 0) {
+        for (var s2 = 1; s2 < NET.roster.length; s2++) {
+          if (!NET.roster[s2].bot && (!NET.roster[s2].tag || Date.now() - NET.roster[s2].seen > 20000)) {
+            seat = s2;
+            break;
+          }
+        }
+      }
+      if (seat < 0) {
+        relay.send({ t: 'full', to: m._from });
+        return;
+      }
+      var otherCols = NET.roster.filter(function (r, idx) { return idx !== seat && (r.tag || r.bot); }).map(function (r) { return r.colorId; });
+      var resolvedCol = freeColorId(otherCols, m.colorId);
+      var gName = onlinePlayerName(m.name, DEFAULT_ONLINE_NAMES[seat] || 'مهمان');
+      NET.roster[seat] = { tag: m._from, name: gName, colorId: resolvedCol, bot: false, difficulty: 'medium', seen: Date.now() };
+      NET.peerSeen[seat] = Date.now();
+      relay.send({
+        t: 'welcome',
+        to: m._from,
+        seat: seat,
+        maxPlayers: NET.maxPlayers,
+        roster: publicRoster(),
+        mapId: setupDraft.mapId,
+        seasonMode: setupDraft.seasonMode,
+        targetGlory: setupDraft.targetGlory
+      });
+      broadcastLobby();
+      renderLobbyStatus();
+      return;
+    }
+
+    if (m.t === 'look' && NET.isHost && !NET.inMatch) {
+      if (sender <= 0 || !NET.roster[sender]) return;
+      var oCols = NET.roster.filter(function (r, idx) { return idx !== sender && (r.tag || r.bot); }).map(function (r) { return r.colorId; });
+      if (m.colorId) NET.roster[sender].colorId = freeColorId(oCols, m.colorId);
+      if (typeof m.name === 'string') NET.roster[sender].name = onlinePlayerName(m.name, DEFAULT_ONLINE_NAMES[sender] || 'مهمان');
+      broadcastLobby();
+      renderLobbyStatus();
+      return;
+    }
+
+    if (m.t === 'action' && NET.isHost && NET.inMatch && state && m.action) {
+      if (sender <= 0 || sender >= state.players.length) return;
+      var actorId = 'p' + (sender + 1);
+      var res = Engine.executeAction(state, actorId, m.action);
+      if (res && res.ok) {
+        if (m.action.type === 'proposeTrade' || m.action.type === 'counterTrade') {
+          handleBotTradeResponseOnHostOrLocal();
+        }
+        broadcastOnlineState();
+        renderAll();
+        scheduleBotIfNeeded();
+      }
+      return;
+    }
+
+    if (m.t === 'state' && !NET.isHost && typeof m.j === 'string') {
+      var parsed = Engine.deserializeState(m.j);
+      if (parsed) {
+        if (Number.isInteger(m.rev)) parsed.rev = m.rev;
+        applyRemoteState(parsed);
+      }
+    }
+  }
+
+  /* ===================== LIVE CHAT (exact Risk/index2.html behavior) ===================== */
+  function chatName(p) {
+    if (NET.inMatch && state && state.players && state.players[p]) return state.players[p].name;
+    if (NET.roster[p] && NET.roster[p].name) return NET.roster[p].name;
+    return p === NET.me ? 'شما' : 'حریف';
+  }
+
+  function chatColor(p) {
+    if (NET.inMatch && state && state.players && state.players[p]) return state.players[p].color;
+    if (NET.roster[p] && NET.roster[p].colorId) return Maps.getSwatch(NET.roster[p].colorId).color;
+    return '#64e5cd';
+  }
+
+  function renderChat() {
+    var on = !!(NET.conn && (netRole === 'host' || netRole === 'guest'));
+    var btn = $('chatBtn');
+    var box = $('chatBox');
+    var badge = $('chatN');
+    if (btn) btn.classList.toggle('hidden', !on);
+    if (!on) {
+      if (box) box.classList.add('hidden');
+      return;
+    }
+    if (badge) {
+      badge.textContent = faDigits(chatUnread);
+      badge.classList.toggle('hidden', !chatUnread);
+    }
+    var list = $('chatList');
+    if (!list) return;
+    list.textContent = '';
+    if (!CHAT.length) {
+      var empty = document.createElement('small');
+      empty.className = 'muted';
+      empty.textContent = 'هنوز پیامی نیست. سلام کنید!';
+      list.appendChild(empty);
+    } else {
+      for (var i = 0; i < CHAT.length; i++) {
+        var m = CHAT[i];
+        var d = document.createElement('div');
+        d.className = 'cmsg ' + (m.p === NET.me ? 'me' : 'them');
+        var b = document.createElement('b');
+        b.textContent = chatName(m.p);
+        b.style.color = chatColor(m.p);
+        var t = document.createElement('span');
+        t.textContent = m.text;
+        t.dir = 'auto';
+        d.appendChild(b);
+        d.appendChild(t);
+        list.appendChild(d);
+      }
+    }
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function toggleChat(force) {
+    var box = $('chatBox');
+    if (!box) return;
+    var open = typeof force === 'boolean' ? force : box.classList.contains('hidden');
+    box.classList.toggle('hidden', !open);
+    if (open) {
+      chatUnread = 0;
+      renderChat();
+      setTimeout(function () { var inp = $('chatIn'); if (inp) inp.focus(); }, 30);
+    } else {
+      renderChat();
+    }
+  }
+
+  function addChat(p, text) {
+    CHAT.push({ p: p, text: text });
+    if (CHAT.length > 80) CHAT.shift();
+    var box = $('chatBox');
+    if (p !== NET.me && (!box || box.classList.contains('hidden'))) {
+      chatUnread += 1;
+      showToast('💬 ' + cleanText(chatName(p)) + ': ' + text.slice(0, 60));
+    }
+    renderChat();
+  }
+
+  function sendChat(text) {
+    var inp = $('chatIn');
+    var raw = typeof text === 'string' ? text : (inp ? inp.value : '');
+    var cleaned = String(raw).replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!cleaned) return;
+    if (!NET.conn || !NET.conn.open) {
+      showToast('⚠️ ارتباط با حریف برقرار نیست.', true);
+      return;
+    }
+    var now = Date.now();
+    chatOutTimes = chatOutTimes.filter(function (t) { return now - t < 5000; });
+    if (chatOutTimes.length >= 6) {
+      showToast('کمی آهسته‌تر! 🙂');
+      return;
+    }
+    chatOutTimes.push(now);
+    NET.conn.send({ t: 'chat', text: cleaned });
+    addChat(NET.me, cleaned);
+    if (inp && typeof text !== 'string') inp.value = '';
+  }
+
+  function recvChat(m, sender) {
+    if (typeof m.text !== 'string') return;
+    var p = (Number.isInteger(sender) && sender >= 0) ? sender : seatOfTag(m._from);
+    if (p < 0 || p === NET.me) return;
+    var now = Date.now();
+    chatInTimes = chatInTimes.filter(function (t) { return now - t < 5000; });
+    if (chatInTimes.length >= 10) return;
+    chatInTimes.push(now);
+    var cleaned = m.text.replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (cleaned) addChat(p, cleaned);
+  }
+
+  window.addEventListener('beforeunload', function () { netClose(false); });
+  window.addEventListener('pagehide', function () { netClose(false); });
 
   function assignUniqueColor(playerIdx, swatchId) {
     var oldColor = setupDraft.players[playerIdx].colorId;
@@ -7613,18 +8830,9 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
     $('setSeasonMode').value = setupDraft.seasonMode;
     $('setTargetGlory').value = String(setupDraft.targetGlory);
 
-    var seatSel = $('rtcSeatSel');
-    if (seatSel) {
-      var prevSeat = parseInt(seatSel.value, 10) || 1;
-      seatSel.textContent = '';
-      for (var si = 1; si < setupDraft.playerCount; si++) {
-        var so = document.createElement('option');
-        so.value = String(si);
-        so.textContent = 'دعوت آنلاین برای بازیکن ' + (si + 1) + ' (' + setupDraft.players[si].name + ')';
-        if (si === prevSeat) so.selected = true;
-        seatSel.appendChild(so);
-      }
-      if (prevSeat >= setupDraft.playerCount) seatSel.value = '1';
+    renderOnlineSelfProfile();
+    if (NET.relay && !NET.inMatch) {
+      renderLobbyStatus();
     }
 
     var pl = $('settingsPlayers');
@@ -7944,94 +9152,53 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
       }, false);
     });
 
-    // Direct WebRTC Serverless LAN
-    $('btnRtcMakeOffer').addEventListener('click', function () {
-      if (!RTC) return;
-      var seatIdx = parseInt($('rtcSeatSel').value, 10);
-      if (!seatIdx || seatIdx < 1 || seatIdx >= setupDraft.playerCount) {
-        showToast('شماره صندلی مهمان خارج از محدوده بازیکنان است.', true);
-        return;
+    // Online Room & Self-Profile Controls (exact Risk/index2.html UX)
+    if ($('onlineMyName')) {
+      $('onlineMyName').addEventListener('input', function () {
+        onlineProfile.name = $('onlineMyName').value;
+        try { localStorage.setItem(ONLINE_NAME_KEY, onlineProfile.name); } catch (e) {}
+        onOnlineProfileChange();
+      });
+    }
+    [2, 3, 4].forEach(function (cnt) {
+      var ob = $('onlineCount' + cnt);
+      if (ob) {
+        ob.addEventListener('click', function () { syncHostOnlineCount(cnt); });
       }
-      setupDraft.players[seatIdx].isBot = false;
+    });
+    if ($('btnHostRoom')) $('btnHostRoom').addEventListener('click', hostRoom);
+    if ($('btnJoinRoom')) $('btnJoinRoom').addEventListener('click', joinRoom);
+    if ($('roomCode')) {
+      $('roomCode').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); joinRoom(); }
+      });
+    }
+    if ($('btnStartOnline')) $('btnStartOnline').addEventListener('click', startOnlineMatch);
+    if ($('btnOnlineLeave')) {
+      $('btnOnlineLeave').addEventListener('click', function () {
+        netClose(false);
+        setNetStatus('میزبان تعداد بازیکنان (۲ تا ۴ نفر) را انتخاب می‌کند، اتاق می‌سازد و کد ۵ حرفی را برای دیگران می‌فرستد. هر دستگاه باید به اینترنت وصل باشد.');
+        renderOnlineSelfProfile();
+      });
+    }
 
-      if (!rtcSession || netRole !== 'host') {
-        rtcSession = RTC.createLanSession({
-          onPeersChanged: function (seats) {
-            $('rtcStatus').textContent = 'میزبان فعال • صندلی‌های متصل: ' +
-              (seats.length ? seats.map(function (s) { return 'بازیکن ' + (s + 1); }).join('، ') : 'در انتظار اتصال مهمان');
-            renderAll();
-          }
-        });
-        netRole = 'host';
-        netSeatIndex = 0;
-        netPlayerId = 'p1';
-        hasActiveOfflineMatch = false;
-        setupDraft.players[0].isBot = false;
-
-        startNewMatch({
-          mapId: setupDraft.mapId,
-          seasonMode: setupDraft.seasonMode,
-          targetGlory: setupDraft.targetGlory,
-          players: setupDraft.players.slice(0, setupDraft.playerCount)
-        }, { keepHostRtc: true, keepModalOpen: true });
-
-        rtcSession.initHost(
-          function () { return state; },
-          function () { renderAll(); scheduleBotIfNeeded(); }
-        );
-      } else {
-        if (state && state.players[seatIdx]) state.players[seatIdx].isBot = false;
-        if (lastConfig && lastConfig.players && lastConfig.players[seatIdx]) lastConfig.players[seatIdx].isBot = false;
-        rtcSession.broadcastFromHost();
-        renderAll();
+    // Online Live Chat Controls (exact Risk/index2.html behavior)
+    if ($('chatBtn')) $('chatBtn').addEventListener('click', function () { toggleChat(); });
+    if ($('btnCloseChat')) $('btnCloseChat').addEventListener('click', function () { toggleChat(false); });
+    if ($('chatForm')) {
+      $('chatForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        sendChat();
+      });
+    }
+    if ($('chatQuickBar')) {
+      var qBtns = $('chatQuickBar').querySelectorAll('button');
+      for (var qb = 0; qb < qBtns.length; qb++) {
+        (function (btn) {
+          btn.addEventListener('click', function () { sendChat(btn.textContent); });
+        })(qBtns[qb]);
       }
-
-      renderSettingsModal();
-      $('rtcSeatSel').value = String(seatIdx);
-      $('rtcStatus').textContent = 'در حال ساخت کد دعوت آنلاین برای بازیکن ' + (seatIdx + 1) + '...';
-      rtcSession.createOfferForSeat(seatIdx).then(function (code) {
-        $('rtcOfferOut').value = code;
-        $('rtcStatus').textContent = 'کد دعوت آنلاین بازیکن ' + (seatIdx + 1) + ' آماده است؛ آن را برای مهمان بفرستید.';
-      }).catch(function (err) {
-        $('rtcStatus').textContent = (err && err.message) ? err.message : 'خطا در اتصال آنلاین';
-      });
-    });
-
-    $('btnRtcApplyAnswer').addEventListener('click', function () {
-      if (!rtcSession || netRole !== 'host') { showToast('ابتدا کد دعوت را بسازید.', true); return; }
-      var seatIdx = parseInt($('rtcSeatSel').value, 10) || 1;
-      rtcSession.acceptAnswerForSeat(seatIdx, $('rtcAnswerIn').value).then(function () {
-        $('rtcStatus').textContent = 'پاسخ ثبت شد؛ در حال برقراری اتصال مستقیم...';
-      }).catch(function (err) {
-        showToast((err && err.message) || 'کد پاسخ نامعتبر است.', true);
-      });
-    });
-
-    $('btnRtcJoinOffer').addEventListener('click', function () {
-      if (!RTC) return;
-      rtcSession = RTC.createLanSession({
-        onGuestStatus: function (ok, sIdx) {
-          $('rtcStatus').textContent = ok ? ('متصل به میزبان در صندلی ' + (sIdx + 1)) : 'اتصال قطع شد.';
-        },
-        onGuestState: function (newState, sIdx, pid) {
-          netRole = 'guest';
-          netSeatIndex = sIdx;
-          netPlayerId = pid;
-          hasActiveOfflineMatch = false;
-          state = newState;
-          $('settingsModal').classList.add('hidden');
-          renderAll();
-        },
-        onError: function (msg) { showToast(msg, true); }
-      });
-      $('rtcStatus').textContent = 'در حال ساخت کد پاسخ مهمان...';
-      rtcSession.acceptOfferAsGuest($('rtcOfferIn').value).then(function (ansCode) {
-        $('rtcAnswerOut').value = ansCode;
-        $('rtcStatus').textContent = 'کد پاسخ آماده است؛ آن را برای میزبان بفرستید تا بازی همگام شود.';
-      }).catch(function (err) {
-        showToast((err && err.message) || 'کد دعوت نامعتبر است.', true);
-      });
-    });
+    }
 
     // Build mode & turn buttons
     ['auto', 'road', 'village', 'city'].forEach(function (m) {
@@ -8099,7 +9266,7 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
     stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
     stage.addEventListener('pointerdown', function (e) {
-      if (e.target && e.target.closest && (e.target.closest('.quickstart-bar') || e.target.closest('.cam-ctl'))) return;
+      if (e.target && e.target.closest && (e.target.closest('.quickstart-bar') || e.target.closest('.cam-ctl') || e.target.closest('#chatBox'))) return;
       pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
       var pIds = Object.keys(pointers);
       if (pIds.length === 1) {
@@ -8223,7 +9390,7 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
     }, { passive: false });
 
     stage.addEventListener('click', function (e) {
-      if (e.target && e.target.closest && (e.target.closest('.quickstart-bar') || e.target.closest('.cam-ctl'))) return;
+      if (e.target && e.target.closest && (e.target.closest('.quickstart-bar') || e.target.closest('.cam-ctl') || e.target.closest('#chatBox'))) return;
       if (dragMoved) { dragMoved = false; return; }
       if (!renderer || !state || !isLocalHumanTurn()) return;
 
