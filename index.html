@@ -925,7 +925,7 @@ button { cursor: pointer; }
 }
 
 .modal-head h2 { margin: 0; font-size: 15.5px; color: var(--gold); }
-.modal-body-flex { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; overflow: hidden; }
+.modal-body-flex { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
 .modal-foot {
   flex: none;
   display: flex;
@@ -945,7 +945,7 @@ button { cursor: pointer; }
   margin-bottom: 6px;
 }
 .wiz-pill {
-  padding: 4px 8px;
+  padding: 5px 8px;
   border-radius: 8px;
   background: rgba(8, 23, 34, 0.85);
   border: 1px solid var(--line);
@@ -953,9 +953,14 @@ button { cursor: pointer; }
   font-weight: 700;
   color: var(--muted);
   text-align: center;
+  cursor: pointer;
+  transition: border-color 0.14s, color 0.14s, background-color 0.14s;
 }
+.wiz-pill:hover { border-color: #6b8fa4; color: #eaf2f6; }
 .wiz-pill.active { border-color: var(--gold); color: var(--gold); background: rgba(255, 218, 139, 0.12); }
 .wiz-pill.done { border-color: var(--mint); color: var(--mint); }
+.pcount-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.pcount-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; flex: 1; min-width: 190px; }
 
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
@@ -1070,10 +1075,11 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
   .topbar { padding: 3px 6px; }
   .brand h1 { font-size: 13.5px; }
   .status-strip { display: none; }
-  .scoreboard { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 3px 4px; gap: 3px; }
-  .pcard { padding: 2px 5px; }
-  .pcard-name { font-size: 10.5px; }
-  .pcard-meta { font-size: 8.5px; }
+  .scoreboard { grid-template-columns: repeat(var(--pcols-mob, 2), minmax(0, 1fr)); padding: 3px 4px; gap: 3px; }
+  .pcard { padding: 2px 5px; gap: 0; }
+  .pcard-name { font-size: 10px; gap: 4px; }
+  .pdot { width: 8px; height: 8px; }
+  .pcard-meta { font-size: 8.5px; gap: 0 5px; flex-wrap: nowrap; overflow: hidden; }
   .dice-strip { padding: 2px 5px; gap: 4px; }
   .die-face { width: 20px; height: 20px; padding: 2px; }
   .dice-total { min-width: 22px; height: 20px; font-size: 11px; padding: 0 5px; }
@@ -1085,28 +1091,40 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
     border-radius: 0;
     border-inline: 0;
     border-top: 0;
-    padding: 3px 5px;
+    padding: 4px 5px;
     gap: 4px;
   }
-  #btnQuickSettings { display: none; }
-  .cam-ctl { padding: 2px 4px; gap: 3px; }
-  .cam-ctl button { width: 25px; height: 22px; font-size: 11.5px; }
-  .main-grid { grid-template-rows: minmax(0, 1.38fr) minmax(0, 1fr); }
+  .quickstart-bar select { font-size: 10.5px; padding: 4px 5px; }
+  #btnQuickSettings { display: inline-flex; }
+  .render-badge { display: none; }
+  .phase-banner { font-size: 10px; padding: 3px 9px; top: 5px; }
+  .cam-ctl { padding: 3px 5px; gap: 6px; }
+  .cam-ctl button { width: 38px; height: 28px; font-size: 14px; border-radius: 8px; }
+  #btnPanLeft, #btnPanUp, #btnPanDown, #btnPanRight { display: none; }
+  .main-grid { grid-template-rows: minmax(0, 1fr) auto; gap: 3px; }
+  .sidebar { gap: 3px; max-height: 44dvh; }
   .side-box { padding: 4px 6px; }
   .sec-head { margin-bottom: 3px; font-size: 10.5px; }
-  .res-chip { padding: 3px 1px 2px; gap: 0; border-radius: 7px; }
+  .res-chip { padding: 2px 1px; gap: 0; border-radius: 7px; }
   .res-chip .res-ico { width: 14px; height: 14px; }
   .res-chip b { font-size: 12px; }
   .res-chip .res-name { font-size: 8px; }
   .personal-gain-box { margin-top: 3px; padding: 2px 6px; font-size: 10px; }
+  .side-tabs-panel { flex: 0 1 auto; }
   .side-tab-bar { padding: 3px 5px; }
-  .side-tab-body { padding: 4px 6px; gap: 4px; }
+  .side-tab-bar .btn { min-height: 28px; font-size: 10.5px; }
+  .side-tab-body { padding: 4px 6px; gap: 5px; overflow-y: auto; max-height: 24dvh; }
+  .mode-row .btn { min-height: 31px; font-size: 11px; }
+  .turn-btns .btn { min-height: 33px; font-size: 11.5px; }
   .grid3, .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .map-prev-svg { height: 42px; }
   .phys-card { width: 72px; }
   .phys-card-art { height: 48px; }
   .tut-diagram { height: 108px; }
   .tut-body { font-size: 11px; line-height: 1.5; }
+}
+@media (max-width: 440px) {
+  #settingsPlayers.grid2 { grid-template-columns: 1fr; }
 }
 
 /* Short Landscape Phones & Intermediate Compact Viewports (640x360, 844x390, 740x540, 900x600, 960x620): 2-Column Ultra-Compact Layout + Scaled Modals */
@@ -1259,9 +1277,14 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
           <!-- Nonblocking Quick-Start Bar (floats lightly on desktop, docks cleanly above board on phone) -->
           <div class="quickstart-bar" id="quickStartBar">
             <select id="quickMapSel" aria-label="انتخاب نقشه"></select>
+            <select id="quickPlayerSel" aria-label="تعداد بازیکنان">
+              <option value="2">۲ بازیکن</option>
+              <option value="3" selected>۳ بازیکن</option>
+              <option value="4">۴ بازیکن</option>
+            </select>
             <button type="button" class="btn btn-sm btn-primary" id="btnQuickStart">شروع سریع</button>
             <button type="button" class="btn btn-sm btn-gold hidden" id="btnQuickResume">ادامه بازی</button>
-            <button type="button" class="btn btn-sm" id="btnQuickSettings">تنظیمات / آنلاین</button>
+            <button type="button" class="btn btn-sm" id="btnQuickSettings">تنظیمات</button>
           </div>
 
           <div class="stage-wrap" id="stageWrap">
@@ -1468,14 +1491,22 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
       <!-- Multi-Step Wizard Pane (1: Map & Season, 2: Players, 3: Settings & Start) -->
       <div id="setPaneGame" class="modal-body-flex">
         <div class="wiz-steps">
-          <div class="wiz-pill active" id="wizPill0">۱. نقشه و فصل</div>
-          <div class="wiz-pill" id="wizPill1">۲. بازیکنان</div>
-          <div class="wiz-pill" id="wizPill2">۳. تنظیمات و شروع</div>
+          <button type="button" class="wiz-pill active" id="wizPill0">۱. نقشه و فصل</button>
+          <button type="button" class="wiz-pill" id="wizPill1">۲. بازیکنان</button>
+          <button type="button" class="wiz-pill" id="wizPill2">۳. تنظیمات و شروع</button>
         </div>
 
-        <!-- Step 1: Illustrated Map Previews & Visual Season Mode -->
+        <!-- Step 1: Illustrated Map Previews, Player Count & Visual Season Mode -->
         <div id="wizStep0" class="modal-body-flex">
           <div class="grid3" id="settingsMaps"></div>
+          <div class="cfg-card pcount-row">
+            <span class="muted" style="font-weight:700">تعداد بازیکنان:</span>
+            <div class="pcount-btns">
+              <button type="button" class="btn btn-sm" id="wizCount2">۲ بازیکن</button>
+              <button type="button" class="btn btn-sm active" id="wizCount3">۳ بازیکن</button>
+              <button type="button" class="btn btn-sm" id="wizCount4">۴ بازیکن</button>
+            </div>
+          </div>
           <div class="cfg-card">
             <label class="muted">حالت فصل‌ها (فقط جلوه بصری — باران، نور، برگ‌ریزان، برف):</label>
             <select id="setSeasonMode">
@@ -5240,55 +5271,63 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
       gl.bindVertexArray(null);
     }
 
-    function renderOverlay2D(state, vp, w, h, dpr) {
+    function renderOverlay2D(state, vp, w, h, dpr, fovy) {
       if (!ovCtx) return;
       ovCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ovCtx.clearRect(0, 0, w, h);
 
       var mapDef = Engine.getMapDef(state);
       var activeRoll = state.lastRoll ? state.lastRoll.sum : null;
+      var tanHalfV = Math.tan(((fovy || ((38 * Math.PI) / 180)) * 0.5));
+      var halfH = h * 0.5;
 
       for (var i = 0; i < mapDef.hexes.length; i++) {
         var hx = mapDef.hexes[i];
         if (!hx.num) continue;
         var pt = projectWorldToScreen(vp, hx.x, hx.elevation + 0.08, hx.z, w, h);
         if (!pt) continue;
-        var rad = Math.max(11, Math.min(20, (240 / pt.depth)));
+        var pxPerUnit = halfH / Math.max(0.1, pt.depth * tanHalfV);
+        var rad = Math.max(6.2, Math.min(19, pxPerUnit * 0.27));
         var isHot = hx.num === 6 || hx.num === 8;
         var isRolled = activeRoll && hx.num === activeRoll;
+        var showPips = rad >= 8.8;
 
         ovCtx.save();
         if (isRolled) {
           ovCtx.beginPath();
-          ovCtx.arc(pt.sx, pt.sy, rad + 4, 0, Math.PI * 2);
+          ovCtx.arc(pt.sx, pt.sy, rad + Math.max(2, rad * 0.24), 0, Math.PI * 2);
           ovCtx.strokeStyle = '#ffda8b';
-          ovCtx.lineWidth = 2.6;
+          ovCtx.lineWidth = Math.max(1.6, rad * 0.16);
           ovCtx.stroke();
         }
         ovCtx.beginPath();
         ovCtx.arc(pt.sx, pt.sy, rad, 0, Math.PI * 2);
         ovCtx.fillStyle = '#f6ecd4';
-        ovCtx.shadowColor = 'rgba(0,0,0,0.45)';
-        ovCtx.shadowBlur = 5;
+        ovCtx.shadowColor = 'rgba(0,0,0,0.42)';
+        ovCtx.shadowBlur = Math.min(5, rad * 0.32);
         ovCtx.fill();
         ovCtx.shadowBlur = 0;
         ovCtx.strokeStyle = isHot ? '#c9362b' : '#7b684d';
-        ovCtx.lineWidth = 1.5;
+        ovCtx.lineWidth = Math.max(1.0, rad * 0.11);
         ovCtx.stroke();
 
         ovCtx.fillStyle = isHot ? '#c9362b' : '#1b1713';
-        ovCtx.font = '800 ' + Math.round(rad * 0.92) + 'px Vazir, Georgia, serif';
+        var fontPx = showPips ? Math.round(rad * 0.90) : Math.max(8, Math.round(rad * 1.15));
+        ovCtx.font = '800 ' + fontPx + 'px Vazir, Georgia, serif';
         ovCtx.textAlign = 'center';
         ovCtx.textBaseline = 'middle';
-        ovCtx.fillText(String(hx.num), pt.sx, pt.sy - 2);
+        ovCtx.fillText(String(hx.num), pt.sx, showPips ? (pt.sy - rad * 0.14) : (pt.sy + 0.5));
 
-        var pips = hx.pips || 0;
-        var pipSpacing = 3.1;
-        var startX = pt.sx - ((pips - 1) * pipSpacing) / 2;
-        for (var p = 0; p < pips; p++) {
-          ovCtx.beginPath();
-          ovCtx.arc(startX + p * pipSpacing, pt.sy + rad * 0.54, 1.25, 0, Math.PI * 2);
-          ovCtx.fill();
+        if (showPips) {
+          var pips = hx.pips || 0;
+          var pipSpacing = Math.max(2.1, rad * 0.22);
+          var pipR = Math.max(0.85, rad * 0.092);
+          var startX = pt.sx - ((pips - 1) * pipSpacing) / 2;
+          for (var p = 0; p < pips; p++) {
+            ovCtx.beginPath();
+            ovCtx.arc(startX + p * pipSpacing, pt.sy + rad * 0.54, pipR, 0, Math.PI * 2);
+            ovCtx.fill();
+          }
         }
         ovCtx.restore();
       }
@@ -5297,20 +5336,27 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
         var dk = mapDef.docks[d];
         var dp = projectWorldToScreen(vp, dk.px, 0.12, dk.pz, w, h);
         if (!dp) continue;
+        var dPxPerUnit = halfH / Math.max(0.1, dp.depth * tanHalfV);
+        var dScale = Math.max(0.56, Math.min(1.02, dPxPerUnit / 44));
+        var dFont = Math.max(7.2, 10.5 * dScale);
+        var dH = Math.max(11, Math.round(18 * dScale));
+        var dPad = Math.max(5, Math.round(10 * dScale));
+        var dMinW = Math.max(18, Math.round(28 * dScale));
+        var dRad = Math.max(3.5, 6 * dScale);
         ovCtx.save();
-        ovCtx.font = '700 10.5px Vazir, Tahoma, sans-serif';
-        var tw = Math.max(28, ovCtx.measureText(dk.label).width + 10);
+        ovCtx.font = '700 ' + dFont.toFixed(1) + 'px Vazir, Tahoma, sans-serif';
+        var tw = Math.max(dMinW, ovCtx.measureText(dk.label).width + dPad);
         ovCtx.fillStyle = 'rgba(9, 24, 36, 0.88)';
         ovCtx.strokeStyle = dk.resource ? Maps.RESOURCES[dk.resource].color : '#ffda8b';
-        ovCtx.lineWidth = 1.2;
+        ovCtx.lineWidth = Math.max(0.9, 1.2 * dScale);
         ovCtx.beginPath();
-        ovCtx.roundRect ? ovCtx.roundRect(dp.sx - tw / 2, dp.sy - 9, tw, 18, 6) : ovCtx.rect(dp.sx - tw / 2, dp.sy - 9, tw, 18);
+        ovCtx.roundRect ? ovCtx.roundRect(dp.sx - tw / 2, dp.sy - dH / 2, tw, dH, dRad) : ovCtx.rect(dp.sx - tw / 2, dp.sy - dH / 2, tw, dH);
         ovCtx.fill();
         ovCtx.stroke();
         ovCtx.fillStyle = dk.resource ? Maps.RESOURCES[dk.resource].color : '#ffda8b';
         ovCtx.textAlign = 'center';
         ovCtx.textBaseline = 'middle';
-        ovCtx.fillText(dk.label, dp.sx, dp.sy + 0.5);
+        ovCtx.fillText(dk.label, dp.sx, dp.sy + 0.4);
         ovCtx.restore();
       }
 
@@ -5319,16 +5365,21 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
       if (robHx) {
         var rpt = projectWorldToScreen(vp, robHx.x + 0.30, robHx.elevation + 0.65, robHx.z - 0.26, w, h);
         if (rpt) {
+          var rPxPerUnit = halfH / Math.max(0.1, rpt.depth * tanHalfV);
+          var rScale = Math.max(0.60, Math.min(1.05, rPxPerUnit / 44));
+          var rW = Math.max(22, Math.round(36 * rScale));
+          var rH = Math.max(13, Math.round(20 * rScale));
+          var rFont = Math.max(8.0, 10.5 * rScale);
           ovCtx.save();
           ovCtx.fillStyle = 'rgba(14, 12, 18, 0.92)';
           ovCtx.strokeStyle = '#ff5252';
-          ovCtx.lineWidth = 1.6;
+          ovCtx.lineWidth = Math.max(1.1, 1.6 * rScale);
           ovCtx.beginPath();
-          ovCtx.roundRect ? ovCtx.roundRect(rpt.sx - 18, rpt.sy - 10, 36, 20, 7) : ovCtx.rect(rpt.sx - 18, rpt.sy - 10, 36, 20);
+          ovCtx.roundRect ? ovCtx.roundRect(rpt.sx - rW / 2, rpt.sy - rH / 2, rW, rH, Math.max(4, 7 * rScale)) : ovCtx.rect(rpt.sx - rW / 2, rpt.sy - rH / 2, rW, rH);
           ovCtx.fill();
           ovCtx.stroke();
           ovCtx.fillStyle = '#ffda8b';
-          ovCtx.font = '800 10.5px Vazir, Tahoma, sans-serif';
+          ovCtx.font = '800 ' + rFont.toFixed(1) + 'px Vazir, Tahoma, sans-serif';
           ovCtx.textAlign = 'center';
           ovCtx.textBaseline = 'middle';
           ovCtx.fillText('دزد', rpt.sx, rpt.sy + 0.5);
@@ -5544,9 +5595,10 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
     function computeFitDistance(bezelRadius, aspect, fovyRad) {
       var tanHalfV = Math.tan(fovyRad / 2);
       var tanHalfH = tanHalfV * Math.max(0.45, aspect);
-      var fitV = (bezelRadius * 1.03) / tanHalfV;
-      var fitH = (bezelRadius * 1.04) / tanHalfH;
-      return Math.max(fitV, fitH) + 0.72;
+      var isNarrow = aspect < 1.08;
+      var fitV = (bezelRadius * (isNarrow ? 0.96 : 1.03)) / tanHalfV;
+      var fitH = (bezelRadius * (isNarrow ? 0.94 : 1.04)) / tanHalfH;
+      return Math.max(fitV, fitH) + (isNarrow ? 0.36 : 0.72);
     }
 
     function render(state, uiOpts) {
@@ -5640,7 +5692,7 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
         renderFallback2D(state, lastUi, vp, w, h, dpr);
       }
 
-      renderOverlay2D(state, vp, w, h, dpr);
+      renderOverlay2D(state, vp, w, h, dpr, fovy);
     }
 
     // Exact projected hex polygon containment matching drawn land hexes (zero sea bleed, works at any zoom!)
@@ -5700,7 +5752,9 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
       }
 
       var best = null;
-      var bestDist = Math.max(24, Math.min(38, 28 / Math.sqrt(Math.max(0.25, camera.zoomScale))));
+      var isCompactBoard = lastVP.w <= 680;
+      var basePick = isCompactBoard ? 34 : 28;
+      var bestDist = Math.max(isCompactBoard ? 26 : 24, Math.min(isCompactBoard ? 44 : 38, basePick / Math.sqrt(Math.max(0.25, camera.zoomScale))));
 
       var lv = uiOpts.legalVertices || [];
       for (var i = 0; i < lv.length; i++) {
@@ -5971,6 +6025,8 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
   var dragStartX = 0;
   var dragStartY = 0;
   var lastPinchDist = 0;
+  var lastPinchMidX = 0;
+  var lastPinchMidY = 0;
 
   var renderer = null;
   var toastTimer = null;
@@ -6703,6 +6759,8 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
     // Scoreboard with vivid named player colors
     var sb = $('scoreboard');
     sb.style.setProperty('--pcols', String(state.players.length));
+    sb.style.setProperty('--pcols-mob', String(state.players.length <= 3 ? state.players.length : 2));
+    var isMobileHud = typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 680;
     sb.textContent = '';
     var curP = Engine.getCurrentPlayer(state);
     for (var i = 0; i < state.players.length; i++) {
@@ -6721,7 +6779,7 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
       nameWrap.appendChild(dot);
       var nameSpan = document.createElement('span');
       nameSpan.style.color = p.color;
-      nameSpan.textContent = p.name + (state.longestRoadOwnerId === p.id ? ' • +۲★ شاهراه' : '');
+      nameSpan.textContent = p.name + (state.longestRoadOwnerId === p.id ? (isMobileHud ? ' • +۲★' : ' • +۲★ شاهراه') : '');
       nameWrap.appendChild(nameSpan);
 
       var gloryEl = document.createElement('strong');
@@ -6735,12 +6793,19 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
       var vCnt = typeof p.villagesCount === 'number' ? p.villagesCount : net.villageCount;
       var cCnt = typeof p.citiesCount === 'number' ? p.citiesCount : net.cityCount;
       var lRoad = typeof p.longestRoadLength === 'number' ? p.longestRoadLength : net.longestPath;
-      var parts = [
-        'روستا ' + vCnt + '/5',
-        'شهر ' + cCnt + '/5',
-        'مسیر پیوسته ' + lRoad,
-        'کارت ' + Engine.totalResources(p.resources)
-      ];
+      var parts = isMobileHud
+        ? [
+          '⌂' + vCnt,
+          '♜' + cCnt,
+          '▬' + lRoad,
+          'کارت ' + Engine.totalResources(p.resources)
+        ]
+        : [
+          'روستا ' + vCnt + '/5',
+          'شهر ' + cCnt + '/5',
+          'مسیر پیوسته ' + lRoad,
+          'کارت ' + Engine.totalResources(p.resources)
+        ];
       for (var pi = 0; pi < parts.length; pi++) {
         var spM = document.createElement('span');
         spM.textContent = parts[pi];
@@ -7540,6 +7605,11 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
     });
 
     $('setPlayerCount').value = String(setupDraft.playerCount);
+    if ($('quickPlayerSel')) $('quickPlayerSel').value = String(setupDraft.playerCount);
+    [2, 3, 4].forEach(function (cnt) {
+      var cb = $('wizCount' + cnt);
+      if (cb) cb.classList.toggle('active', setupDraft.playerCount === cnt);
+    });
     $('setSeasonMode').value = setupDraft.seasonMode;
     $('setTargetGlory').value = String(setupDraft.targetGlory);
 
@@ -7655,6 +7725,23 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
         renderAll();
       }
     });
+
+    if ($('quickPlayerSel')) {
+      $('quickPlayerSel').addEventListener('change', function () {
+        var cnt = parseInt($('quickPlayerSel').value, 10) || 3;
+        setupDraft.playerCount = Math.max(2, Math.min(4, cnt));
+        if ($('setPlayerCount')) $('setPlayerCount').value = String(setupDraft.playerCount);
+        if (!hasActiveOfflineMatch && !netRole) {
+          state = Engine.createGame({
+            mapId: setupDraft.mapId,
+            seasonMode: setupDraft.seasonMode,
+            targetGlory: setupDraft.targetGlory,
+            players: setupDraft.players.slice(0, setupDraft.playerCount)
+          });
+          renderAll();
+        }
+      });
+    }
 
     $('btnQuickStart').addEventListener('click', function () {
       startNewMatch({
@@ -7813,11 +7900,33 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
     $('preset4H').addEventListener('click', function () { applyPreset(4, [false, false, false, false]); });
     $('presetBots').addEventListener('click', function () { applyPreset(3, [false, true, true]); });
 
+    // Clickable wizard step pills & Step 1 quick player-count buttons
+    [0, 1, 2].forEach(function (stepIdx) {
+      var pill = $('wizPill' + stepIdx);
+      if (pill) {
+        pill.addEventListener('click', function () {
+          ui.wizStep = stepIdx;
+          renderSettingsModal();
+        });
+      }
+    });
+    [2, 3, 4].forEach(function (cnt) {
+      var cb = $('wizCount' + cnt);
+      if (cb) {
+        cb.addEventListener('click', function () {
+          setupDraft.playerCount = cnt;
+          if ($('quickPlayerSel')) $('quickPlayerSel').value = String(cnt);
+          renderSettingsModal();
+        });
+      }
+    });
+
     // Settings controls
     $('setTabGame').addEventListener('click', function () { ui.settingsTab = 'game'; renderSettingsModal(); });
     $('setTabWebrtc').addEventListener('click', function () { ui.settingsTab = 'webrtc'; renderSettingsModal(); });
     $('setPlayerCount').addEventListener('change', function () {
       setupDraft.playerCount = parseInt($('setPlayerCount').value, 10) || 3;
+      if ($('quickPlayerSel')) $('quickPlayerSel').value = String(setupDraft.playerCount);
       renderSettingsModal();
     });
     $('setSeasonMode').addEventListener('change', function () {
@@ -8006,6 +8115,8 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
         dragMoved = true;
         var a = pointers[pIds[0]], b = pointers[pIds[1]];
         lastPinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+        lastPinchMidX = (a.x + b.x) * 0.5;
+        lastPinchMidY = (a.y + b.y) * 0.5;
       }
     });
 
@@ -8017,19 +8128,25 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
         if (pIds.length === 2 && renderer) {
           var a = pointers[pIds[0]], b = pointers[pIds[1]];
           var dist = Math.hypot(a.x - b.x, a.y - b.y);
+          var midX = (a.x + b.x) * 0.5;
+          var midY = (a.y + b.y) * 0.5;
           if (lastPinchDist > 0 && dist > 0) {
             var factor = lastPinchDist / dist;
             renderer.camera.zoomScale = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, renderer.camera.zoomScale * factor));
+            renderer.panByScreenDelta(midX - lastPinchMidX, midY - lastPinchMidY);
             renderFrame();
           }
           lastPinchDist = dist;
+          lastPinchMidX = midX;
+          lastPinchMidY = midY;
           dragMoved = true;
           return;
         }
         if (e.pointerId === primaryPointerId && renderer) {
           var dx = e.clientX - dragLastX;
           var dy = e.clientY - dragLastY;
-          if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 7) dragMoved = true;
+          var moveThresh = e.pointerType === 'touch' ? 12 : 7;
+          if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > moveThresh) dragMoved = true;
           dragLastX = e.clientX;
           dragLastY = e.clientY;
           if (dragMoved) {
@@ -8045,6 +8162,8 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
         }
       }
 
+      // Skip sticky hover tooltip on touch pointers
+      if (e.pointerType === 'touch') return;
       // Hover tooltip when not dragging
       if (!renderer || !state) return;
       var legal = getCachedLegalHighlights();
@@ -8137,7 +8256,7 @@ textarea { direction: ltr; font-family: Consolas, monospace; font-size: 10.5px; 
     window.addEventListener('resize', function () {
       renderFrame();
       if (state) {
-        renderDiceAndGrants();
+        renderTopAndBoardHud();
         renderSidebar();
         if (dealModalActive) renderDealModalPage();
       }
